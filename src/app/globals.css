@@ -1,0 +1,90 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #f7eedf;
+    color: #2a1310;
+  }
+
+  body {
+    background-color: #f7eedf;
+    background-image:
+      radial-gradient(rgba(176, 132, 54, 0.05) 1px, transparent 0),
+      radial-gradient(rgba(102, 16, 22, 0.03) 1px, transparent 0);
+    background-size: 36px 36px;
+    background-position: 0 0, 18px 18px;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background-color: rgba(102, 16, 22, 0.16);
+    color: #4c0b10;
+  }
+}
+
+/* Handmade archival Patrika card styling matching the poster aesthetic */
+.patrika-card {
+  background: linear-gradient(180deg, rgba(252, 247, 236, 0.96) 0%, rgba(246, 236, 216, 0.94) 100%);
+  border: 1.5px solid rgba(176, 132, 54, 0.6);
+  box-shadow:
+    0 12px 32px -14px rgba(76, 11, 16, 0.14),
+    inset 0 0 0 3px rgba(252, 247, 236, 0.92),
+    inset 0 0 0 4px rgba(102, 16, 22, 0.14);
+}
+
+.patrika-border-frame {
+  border: 1.5px solid #661016;
+  box-shadow: inset 0 0 0 4px #f7eedf, inset 0 0 0 5.5px rgba(176, 132, 54, 0.72);
+}
+
+/* Subtle paper grain overlay */
+.paper-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.032'/%3E%3C/svg%3E");
+}
+
+/* Custom hairline divider with subtle antique gold fade */
+.gold-rule {
+  height: 1.5px;
+  background: linear-gradient(to right, transparent, #b08436 22%, #661016 50%, #b08436 78%, transparent);
+}
+
+.gold-rule-left {
+  height: 1.5px;
+  background: linear-gradient(to right, #661016, #b08436 55%, transparent);
+}
+
+/* Subtle scrollbar styling */
+::-webkit-scrollbar {
+  width: 9px;
+}
+::-webkit-scrollbar-track {
+  background: #efe1c6;
+}
+::-webkit-scrollbar-thumb {
+  background: #b08436;
+  border-radius: 999px;
+  border: 2px solid #efe1c6;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #78131a;
+}
+
+/* Print optimization for Yatra Confirmation Pass */
+@media print {
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+  }
+  .print-pass {
+    box-shadow: none !important;
+    border: 2px solid #661016 !important;
+    background: #fcf7ec !important;
+  }
+}
