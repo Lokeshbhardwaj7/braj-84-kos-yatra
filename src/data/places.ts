@@ -1,6 +1,7 @@
 export interface PlaceGuide {
   slug: string;
   day: number;
+  image: string;
   titleEn: string;
   titleHi: string;
   subtitleEn: string;
@@ -18,6 +19,7 @@ export const PLACE_GUIDES: PlaceGuide[] = [
   {
     slug: 'chandra-sarovar-parasoli',
     day: 1,
+    image: '/images/art/radha-krishna-pichwai.jpg',
     titleEn: 'Chandra Sarovar, Parasoli — Starting Seat of the Yatra',
     titleHi: 'चन्द्र सरोवर, परासौली — यात्रा का पावन शुभारंभ स्थल',
     subtitleEn: 'Adhyatm Peeth • Govardhan, Mathura',
@@ -40,6 +42,7 @@ export const PLACE_GUIDES: PlaceGuide[] = [
   {
     slug: 'govardhan-radha-kund',
     day: 1,
+    image: '/images/art/govardhan-kusum.jpg',
     titleEn: 'Govardhan Hill, Kusum Sarovar, Radha Kund & Gulal Kund',
     titleHi: 'गोवर्धन पर्वत, कुसुम सरोवर, राधा कुण्ड एवं गुलाल कुण्ड',
     subtitleEn: 'Giriraj Upavan & Arishtavan • Day 1',
@@ -62,6 +65,7 @@ export const PLACE_GUIDES: PlaceGuide[] = [
   {
     slug: 'kamyavan-kaman',
     day: 2,
+    image: '/images/art/kamyavan-kund.jpg',
     titleEn: 'Kamyavan (Kaman & Deeg, Rajasthan) — Largest of the 12 Vans',
     titleHi: 'काम्यवन (कामां व डीग, राजस्थान) — द्वादश वनों में विशालतम वन',
     subtitleEn: 'Kamyavan • Day 2',
@@ -84,6 +88,7 @@ export const PLACE_GUIDES: PlaceGuide[] = [
   {
     slug: 'barsana',
     day: 3,
+    image: '/images/art/barsana-nandgaon.jpg',
     titleEn: 'Barsana — Eternal Abode of Shri Radha Rani',
     titleHi: 'बरसाना — श्री राधा रानी की दिव्य नगरी',
     subtitleEn: 'Barsana Upavan • Day 3',
@@ -106,6 +111,7 @@ export const PLACE_GUIDES: PlaceGuide[] = [
   {
     slug: 'nandgaon-kokilavan',
     day: 3,
+    image: '/images/art/barsana-nandgaon.jpg',
     titleEn: 'Nandgaon, Sanket Van, Ter Kadamb & Kokila Van',
     titleHi: 'नन्दगाँव, संकेत वन, टेर कदम्ब एवं कोकिला वन',
     subtitleEn: 'Nandgaon & Sanket Upavan • Day 3',
@@ -128,6 +134,7 @@ export const PLACE_GUIDES: PlaceGuide[] = [
   {
     slug: 'shergarh-bhandirvan',
     day: 4,
+    image: '/images/art/kamyavan-kund.jpg',
     titleEn: 'Shergarh, Cheer Ghat, Bhandirvan & Bhadravan',
     titleHi: 'शेरगढ़, चीर घाट, भाण्डीर वन एवं भद्रवन',
     subtitleEn: 'Northern Yamuna Loop • Days 4–5',
@@ -150,6 +157,7 @@ export const PLACE_GUIDES: PlaceGuide[] = [
   {
     slug: 'vrindavan',
     day: 5,
+    image: '/images/art/vrindavan-yamuna.jpg',
     titleEn: 'Old Heritage Vrindavan & Belvan',
     titleHi: 'प्राचीन वृंदावन मंदिर दर्शन एवं बेलवन',
     subtitleEn: 'Vrindavan & Belvan • Day 5',
@@ -172,6 +180,7 @@ export const PLACE_GUIDES: PlaceGuide[] = [
   {
     slug: 'gokul-mahavan-mathura',
     day: 6,
+    image: '/images/art/mathura-vishram-ghat.jpg',
     titleEn: 'Raval, Dauji, Gokul–Mahavan & Mathura (Vishram Ghat)',
     titleHi: 'रावल, दाऊजी, गोकुल–महावन एवं मथुरा (विश्राम घाट)',
     subtitleEn: 'Eastern Yamuna Bank & Purnahuti • Days 6–7',

@@ -12,9 +12,14 @@ const eventJsonLd = {
   location: {
     '@type': 'Place',
     name: SITE.seatEn,
+    geo: {
+      '@type': 'GeoCoordinates',
+      latitude: 27.47939,
+      longitude: 77.46983,
+    },
     address: {
       '@type': 'PostalAddress',
-      streetAddress: 'Chandra Sarovar, Village Parasoli, Govardhan',
+      streetAddress: 'Thakur Shri BrajVallabh Lalji Mandir, Chandra Sarovar, Parasoli, Govardhan',
       addressLocality: 'Mathura',
       addressRegion: 'UP',
       postalCode: '281123',

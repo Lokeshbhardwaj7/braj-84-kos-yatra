@@ -22,6 +22,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       title: place.titleEn,
       description: place.seoDescription,
       url: `${SITE.url}/places/${place.slug}`,
+      images: [{ url: place.image, width: 1200, height: 900, alt: place.titleEn }],
     },
   };
 }
@@ -61,6 +62,14 @@ export default async function PlaceDetailPage({ params }: { params: Promise<{ sl
         <p className="font-devanagari text-xl text-peacock-700">{place.titleHi}</p>
         <LotusDivider className="mx-0 w-44 pt-2" />
       </header>
+
+      <div className="patrika-card rounded-2xl p-2.5 overflow-hidden">
+        <img
+          src={place.image}
+          alt={place.titleEn}
+          className="w-full h-auto max-h-[460px] object-cover rounded-xl"
+        />
+      </div>
 
       <div className="patrika-card rounded-2xl p-6 sm:p-8 space-y-4 text-ink-800/90 leading-relaxed text-[15px]">
         {place.bodyEn.map((p, i) => (

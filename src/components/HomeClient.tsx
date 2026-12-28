@@ -21,9 +21,11 @@ import {
 import { EXCLUSIONS, INCLUSIONS, SITE, TRUST_PILLARS } from '@/data/site';
 import { useLang } from '@/lib/i18n';
 import { HeritageMap } from './HeritageMap';
+import { HeritageGallery } from './HeritageGallery';
 import { YoutubeRecaps } from './YoutubeRecaps';
 import { FaqSection } from './FaqSection';
 import { LotusDivider } from './LotusDivider';
+import { Reveal } from './Reveal';
 
 const PILLAR_ICONS = {
   shield: ShieldCheck,
@@ -206,25 +208,27 @@ export function HomeClient() {
             {TRUST_PILLARS.map((p, idx) => {
               const Icon = PILLAR_ICONS[p.icon as keyof typeof PILLAR_ICONS];
               return (
-                <div
-                  key={idx}
-                  className="rounded-xl p-5 bg-parchment-100/75 border border-brass-500/40 flex flex-col gap-2.5"
-                >
-                  <div className="w-10 h-10 rounded-lg bg-sindoor-800/10 border border-brass-500/50 flex items-center justify-center text-sindoor-800">
-                    <Icon className="w-5 h-5" />
+                <Reveal key={idx} delay={idx * 0.06}>
+                  <div className="rounded-xl p-5 bg-parchment-100/75 border border-brass-500/40 flex flex-col gap-2.5 h-full">
+                    <div className="w-10 h-10 rounded-lg bg-sindoor-800/10 border border-brass-500/50 flex items-center justify-center text-sindoor-800">
+                      <Icon className="w-5 h-5" />
+                    </div>
+                    <h3 className="font-serif font-bold text-lg text-sindoor-800">
+                      {t(p.titleEn, p.titleHi)}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-ink-800/80 leading-relaxed">
+                      {t(p.descEn, p.descHi)}
+                    </p>
                   </div>
-                  <h3 className="font-serif font-bold text-lg text-sindoor-800">
-                    {t(p.titleEn, p.titleHi)}
-                  </h3>
-                  <p className="text-xs sm:text-sm text-ink-800/80 leading-relaxed">
-                    {t(p.descEn, p.descHi)}
-                  </p>
-                </div>
+                </Reveal>
               );
             })}
           </div>
         </div>
       </section>
+
+      {/* HERITAGE ART GALLERY — Radha Krishna, Cow, Peacock, Govardhan, Barsana, Vrindavan, Mathura */}
+      <HeritageGallery />
 
       {/* STAR FEATURE: INTERACTIVE ANTIQUE BRAJ 84 KOS TREASURE MAP */}
       <HeritageMap />
@@ -341,7 +345,7 @@ export function HomeClient() {
               {t('Yatra Starting Point & Reporting', 'यात्रा शुभारंभ एवं पहुँच मार्ग')}
             </div>
             <h2 className="font-serif text-3xl sm:text-4xl font-bold text-sindoor-800 leading-tight">
-              {t('Adhyatm Peeth Chandra Sarovar, Parasoli', 'अध्यात्म पीठ चन्द्र सरोवर, परासौली')}
+              {t('Thakur Shri BrajVallabh Lalji Mandir', 'ठाकुर श्री बृज वल्लभ लालजी मंदिर')}
             </h2>
             <p className="text-sm sm:text-base text-ink-800/85 leading-relaxed">
               {t(SITE.addressEn, SITE.addressHi)}
@@ -375,11 +379,13 @@ export function HomeClient() {
             <iframe
               src={SITE.googleMapsEmbed}
               width="100%"
-              height="380"
+              height="400"
+              style={{ border: 0 }}
+              allowFullScreen
               loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
+              referrerPolicy="strict-origin-when-cross-origin"
               className="rounded-xl border border-brass-500/35"
-              title="Chandra Sarovar Parasoli Govardhan Google Map"
+              title="Thakur Shri BrajVallabh Lalji Mandir — Starting Pin"
             />
           </div>
         </div>

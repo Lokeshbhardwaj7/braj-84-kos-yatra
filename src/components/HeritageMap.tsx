@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { ArrowRight, Compass, MapPin, Star, Trees } from 'lucide-react';
@@ -25,37 +25,88 @@ function buildSmoothPath(points: { x: number; y: number }[]) {
   return d;
 }
 
+// Compute exact cumulative arc-length ratio (0..1) at the end of each Day 1..7 for zero-glitch stroke progression
+function computeDayProgressRatios() {
+  const segLengths: number[] = [0];
+  let total = 0;
+  for (let i = 1; i < YATRA_STOPS.length; i++) {
+    const dx = YATRA_STOPS[i].x - YATRA_STOPS[i - 1].x;
+    const dy = YATRA_STOPS[i].y - YATRA_STOPS[i - 1].y;
+    total += Math.hypot(dx, dy);
+    segLengths.push(total);
+  }
+  const ratios: Record<number, number> = {};
+  for (let d = 1; d <= 7; d++) {
+    const indices = YATRA_STOPS.map((s, idx) => (s.day <= d ? idx : -1)).filter((v) => v >= 0);
+    const lastIdx = indices.length ? indices[indices.length - 1] : 0;
+    ratios[d] = total > 0 ? segLengths[lastIdx] / total : 0;
+  }
+  return { ratios, segLengths, total };
+}
+
 export function HeritageMap() {
   const { t, lang } = useLang();
   const [activeDay, setActiveDay] = useState<number>(1);
   const [selectedStop, setSelectedStop] = useState<YatraStop>(YATRA_STOPS[0]);
   const [filter, setFilter] = useState<FilterMode>('all');
   const dayRefs = useRef<Record<number, HTMLDivElement | null>>({});
+  const programmaticScrollRef = useRef<number | null>(null);
+  const unlockTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Scroll spy: advance map progress smoothly as user scrolls Day 1 -> Day 7
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible.length > 0) {
-          const dayNum = Number(visible[0].target.getAttribute('data-day'));
-          if (dayNum >= 1 && dayNum <= 7) {
-            setActiveDay(dayNum);
-            const firstOfDay = YATRA_STOPS.find((s) => s.day === dayNum);
-            if (firstOfDay) setSelectedStop(firstOfDay);
-          }
-        }
-      },
-      { rootMargin: '-28% 0px -42% 0px', threshold: [0.15, 0.4, 0.7] }
-    );
+  const fullPathD = useMemo(() => buildSmoothPath(YATRA_STOPS), []);
+  const { ratios: dayRatios, segLengths, total: totalLen } = useMemo(() => computeDayProgressRatios(), []);
 
-    Object.values(dayRefs.current).forEach((el) => {
-      if (el) observer.observe(el);
+  // Exact smooth progress fraction (follows selected stop or active day cleanly with ZERO remounts!)
+  const progressFraction = useMemo(() => {
+    const selectedIdx = YATRA_STOPS.findIndex((s) => s.seq === selectedStop.seq);
+    if (selectedIdx >= 0 && selectedStop.day === activeDay && totalLen > 0) {
+      return Math.max(0.03, segLengths[selectedIdx] / totalLen);
+    }
+    return Math.max(0.04, dayRatios[activeDay] ?? 0.14);
+  }, [activeDay, selectedStop, segLengths, totalLen, dayRatios]);
+
+  // Smooth rAF scroll-spy — eliminates IntersectionObserver bounce/flicker
+  const syncDayFromScroll = useCallback(() => {
+    if (programmaticScrollRef.current !== null) return;
+    const anchorY = window.innerHeight * 0.42;
+    let bestDay = 1;
+    let bestDist = Number.POSITIVE_INFINITY;
+    for (const d of YATRA_DAYS) {
+      const el = dayRefs.current[d.day];
+      if (!el) continue;
+      const rect = el.getBoundingClientRect();
+      const center = rect.top + rect.height / 2;
+      const dist = Math.abs(center - anchorY);
+      if (dist < bestDist) {
+        bestDist = dist;
+        bestDay = d.day;
+      }
+    }
+    setActiveDay((prev) => {
+      if (prev === bestDay) return prev;
+      const firstOfDay = YATRA_STOPS.find((s) => s.day === bestDay);
+      if (firstOfDay) setSelectedStop(firstOfDay);
+      return bestDay;
     });
-    return () => observer.disconnect();
   }, []);
+
+  useEffect(() => {
+    let ticking = false;
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(() => {
+          syncDayFromScroll();
+          ticking = false;
+        });
+      }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (unlockTimerRef.current) clearTimeout(unlockTimerRef.current);
+    };
+  }, [syncDayFromScroll]);
 
   const visibleStops = useMemo(() => {
     if (filter === 'playlist') return YATRA_STOPS.filter((s) => s.source === 'playlist');
@@ -63,14 +114,9 @@ export function HeritageMap() {
     return YATRA_STOPS;
   }, [filter]);
 
-  const fullPathD = useMemo(() => buildSmoothPath(YATRA_STOPS), []);
-  const activeStopsUpToDay = useMemo(
-    () => YATRA_STOPS.filter((s) => s.day <= activeDay),
-    [activeDay]
-  );
-  const activePathD = useMemo(() => buildSmoothPath(activeStopsUpToDay), [activeStopsUpToDay]);
-
   const jumpToDay = (day: number) => {
+    programmaticScrollRef.current = day;
+    if (unlockTimerRef.current) clearTimeout(unlockTimerRef.current);
     setActiveDay(day);
     const first = YATRA_STOPS.find((s) => s.day === day);
     if (first) setSelectedStop(first);
@@ -78,6 +124,9 @@ export function HeritageMap() {
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
+    unlockTimerRef.current = setTimeout(() => {
+      programmaticScrollRef.current = null;
+    }, 900);
   };
 
   return (
@@ -95,8 +144,8 @@ export function HeritageMap() {
           <LotusDivider className="my-4" />
           <p className="text-ink-800/85 text-sm sm:text-base leading-relaxed">
             {t(
-              'Scroll through Day 1 to Day 7 to watch the sacred clockwise trail unfold across Uttar Pradesh & Rajasthan — merging every stop shared by Maharaj Ji with major 84 Kos heritage sites. Hover or tap any pin to read its Leela.',
-              'प्रथम दिवस से सप्तम दिवस तक स्क्रॉल करते जाएं और प्राचीन मानचित्र पर सुनहरे मार्ग को आगे बढ़ते देखें। किसी भी बिंदु पर क्लिक या होवर करके उस लीला स्थल का महत्व पढ़ें।'
+              'Scroll smoothly through Day 1 to Day 7 — watch the sacred clockwise trail glide across Uttar Pradesh & Rajasthan. Hover or tap any pin to read its Leela.',
+              'प्रथम दिवस से सप्तम दिवस तक आराम से स्क्रॉल करें — प्राचीन मानचित्र पर सुनहरा मार्ग बिना झटके आगे बढ़ेगा। किसी भी बिंदु पर होवर या क्लिक करके उस लीला स्थल को पढ़ें।'
             )}
           </p>
 
@@ -127,7 +176,7 @@ export function HeritageMap() {
           </div>
         </div>
 
-        {/* Sticky Day Quick-Jump Ribbon */}
+        {/* Day Quick-Jump Ribbon */}
         <div className="flex items-center justify-start sm:justify-center gap-1.5 overflow-x-auto pb-3 mb-6">
           {YATRA_DAYS.map((d) => {
             const isActive = d.day === activeDay;
@@ -156,8 +205,7 @@ export function HeritageMap() {
         <div className="grid lg:grid-cols-12 gap-8 items-start">
           {/* LEFT: Sticky Antique Parchment Map */}
           <div className="lg:col-span-6 xl:col-span-7 lg:sticky lg:top-24">
-            <div className="patrika-card rounded-2xl p-3 sm:p-4 relative overflow-hidden">
-              {/* Top Map Legend */}
+            <div className="patrika-card rounded-2xl p-3 sm:p-4 relative">
               <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] px-2 pb-2 border-b border-brass-500/30 mb-2">
                 <div className="font-serif font-bold text-sindoor-800 text-sm sm:text-base flex items-center gap-1.5">
                   <Compass className="w-4 h-4 text-brass-600" />
@@ -166,14 +214,14 @@ export function HeritageMap() {
                 <div className="flex items-center gap-3 text-ink-800/80">
                   <span className="flex items-center gap-1">
                     <span className="w-2.5 h-2.5 rounded-full bg-sindoor-800 inline-block" />
-                    {t('Active / Start', 'सक्रिय')}
+                    {t('Active', 'सक्रिय')}
                   </span>
                   <span className="flex items-center gap-1">
                     <span className="w-2.5 h-2.5 rounded-full bg-peepal-700 inline-block" />
                     {t('Completed', 'पूर्ण')}
                   </span>
                   <span className="flex items-center gap-1">
-                    <span className="w-2.5 h-2.5 rounded-full bg-brass-500/70 inline-block" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-brass-500/75 inline-block" />
                     {t('Upcoming', 'आगामी')}
                   </span>
                 </div>
@@ -188,19 +236,18 @@ export function HeritageMap() {
               >
                 <defs>
                   <radialGradient id="parchmentVignette" cx="50%" cy="50%" r="65%">
-                    <stop offset="0%" stopColor="#FAF2E1" />
+                    <stop offset="0%" stopColor="#FCF5E6" />
                     <stop offset="72%" stopColor="#EFE0C2" />
-                    <stop offset="100%" stopColor="#DEC59B" />
+                    <stop offset="100%" stopColor="#DAC092" />
                   </radialGradient>
                   <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
-                    <feDropShadow dx="0" dy="2" stdDeviation="2" floodColor="#4C0B10" floodOpacity="0.25" />
+                    <feDropShadow dx="0" dy="1.5" stdDeviation="1.5" floodColor="#4C0B10" floodOpacity="0.22" />
                   </filter>
                   <pattern id="mapGrid" width="60" height="60" patternUnits="userSpaceOnUse">
                     <path d="M 60 0 L 0 0 0 60" fill="none" stroke="#B08436" strokeOpacity="0.1" strokeWidth="0.8" />
                   </pattern>
                 </defs>
 
-                {/* Antique Base */}
                 <rect x="0" y="0" width="800" height="600" fill="url(#parchmentVignette)" />
                 <rect x="0" y="0" width="800" height="600" fill="url(#mapGrid)" />
 
@@ -217,13 +264,13 @@ export function HeritageMap() {
                   strokeDasharray="4 6"
                   strokeOpacity="0.45"
                 />
-                <text x="86" y="510" fill="#745218" fontSize="11" letterSpacing="3" opacity="0.55" fontFamily="serif">
+                <text x="58" y="514" fill="#745218" fontSize="11" letterSpacing="3" opacity="0.58" fontFamily="serif">
                   RAJASTHAN
                 </text>
-                <text x="82" y="524" fill="#745218" fontSize="9.5" opacity="0.45" fontFamily="serif">
+                <text x="58" y="529" fill="#745218" fontSize="9.5" opacity="0.48" fontFamily="serif">
                   (Deeg &amp; Kaman)
                 </text>
-                <text x="615" y="555" fill="#745218" fontSize="11" letterSpacing="3" opacity="0.55" fontFamily="serif">
+                <text x="615" y="562" fill="#745218" fontSize="11" letterSpacing="3" opacity="0.58" fontFamily="serif">
                   UTTAR PRADESH
                 </text>
 
@@ -232,7 +279,7 @@ export function HeritageMap() {
                   d="M 435 18 C 460 72, 488 118, 520 164 C 555 215, 586 244, 578 292 C 568 345, 522 372, 502 418 C 482 462, 525 508, 590 546 C 625 565, 650 578, 676 592"
                   fill="none"
                   stroke="#13424B"
-                  strokeWidth="16"
+                  strokeWidth="18"
                   strokeOpacity="0.14"
                   strokeLinecap="round"
                 />
@@ -240,37 +287,52 @@ export function HeritageMap() {
                   d="M 435 18 C 460 72, 488 118, 520 164 C 555 215, 586 244, 578 292 C 568 345, 522 372, 502 418 C 482 462, 525 508, 590 546 C 625 565, 650 578, 676 592"
                   fill="none"
                   stroke="#1D5C67"
-                  strokeWidth="3.5"
-                  strokeOpacity="0.45"
+                  strokeWidth="3.2"
+                  strokeOpacity="0.5"
                   strokeLinecap="round"
                 />
-                <text x="530" y="346" fill="#13424B" fontSize="11" fontStyle="italic" opacity="0.72" fontFamily="serif" transform="rotate(-62 530 346)">
+                <text x="530" y="348" fill="#13424B" fontSize="10.5" fontStyle="italic" opacity="0.78" fontFamily="serif" transform="rotate(-62 530 348)">
                   Shri Yamuna Ji
                 </text>
 
-                {/* Illustrated Miniature Hill Ridges: Govardhan, Barsana, Nandgaon */}
-                <g opacity="0.55">
+                {/* Delicate Heritage Tree / Grove Clusters for Major Vans */}
+                {[
+                  { x: 100, y: 345 }, { x: 148, y: 295 }, { x: 632, y: 215 },
+                  { x: 652, y: 265 }, { x: 620, y: 326 }, { x: 398, y: 98 }, { x: 484, y: 120 },
+                ].map((tr, i) => (
+                  <g key={i} opacity="0.28" transform={`translate(${tr.x}, ${tr.y})`}>
+                    <circle cx="0" cy="0" r="8" fill="#2D5A43" />
+                    <circle cx="7" cy="4" r="6" fill="#3B7356" />
+                    <circle cx="-6" cy="5" r="5.5" fill="#2D5A43" />
+                  </g>
+                ))}
+
+                {/* Illustrated Miniature Hill Ridges & Non-Overlapping Labels */}
+                <g opacity="0.72">
                   {/* Giriraj Govardhan */}
-                  <path d="M 262 496 Q 290 462, 316 446 Q 340 434, 358 424 Q 332 454, 304 476 Q 280 492, 262 496 Z" fill="#B08436" fillOpacity="0.28" stroke="#745218" strokeWidth="1" />
-                  <text x="274" y="532" fill="#661016" fontSize="10" fontWeight="600" fontFamily="serif">Giriraj Govardhan</text>
-                  {/* Barsana */}
-                  <path d="M 206 242 Q 222 216, 240 242 Z" fill="#B08436" fillOpacity="0.3" stroke="#745218" strokeWidth="0.9" />
-                  <text x="160" y="218" fill="#661016" fontSize="10" fontWeight="600" fontFamily="serif">Barsana</text>
-                  {/* Nandgaon */}
-                  <path d="M 294 190 Q 308 168, 322 190 Z" fill="#B08436" fillOpacity="0.3" stroke="#745218" strokeWidth="0.9" />
-                  <text x="280" y="160" fill="#661016" fontSize="10" fontWeight="600" fontFamily="serif">Nandgaon</text>
-                  {/* Vrindavan & Mathura labels */}
-                  <text x="582" y="274" fill="#13424B" fontSize="10.5" fontWeight="700" fontFamily="serif">Vrindavan</text>
-                  <text x="615" y="196" fill="#2D5A43" fontSize="9.5" fontFamily="serif">Bhandirvan</text>
-                  <text x="625" y="516" fill="#661016" fontSize="9.5" fontFamily="serif">Baldeo (Dauji)</text>
-                  <text x="415" y="376" fill="#661016" fontSize="10.5" fontWeight="700" fontFamily="serif">Mathura</text>
-                  <text x="502" y="534" fill="#2D5A43" fontSize="9.5" fontFamily="serif">Gokul–Mahavan</text>
-                  <text x="72" y="300" fill="#2D5A43" fontSize="10" fontWeight="600" fontFamily="serif">Kamyavan</text>
+                  <path d="M 262 496 Q 290 462, 316 446 Q 340 434, 358 424 Q 332 454, 304 476 Q 280 492, 262 496 Z" fill="#B08436" fillOpacity="0.3" stroke="#745218" strokeWidth="1" />
+                  <text x="234" y="534" fill="#661016" fontSize="10" fontWeight="700" fontFamily="serif">Giriraj Govardhan</text>
+                  <text x="242" y="547" fill="#745218" fontSize="8.5" fontFamily="serif">Start: Parasoli Mandir</text>
+
+                  {/* Barsana & Nandgaon */}
+                  <path d="M 206 242 Q 222 216, 240 242 Z" fill="#B08436" fillOpacity="0.32" stroke="#745218" strokeWidth="0.9" />
+                  <text x="148" y="220" fill="#661016" fontSize="10" fontWeight="700" fontFamily="serif">Barsana</text>
+                  <path d="M 294 190 Q 308 168, 322 190 Z" fill="#B08436" fillOpacity="0.32" stroke="#745218" strokeWidth="0.9" />
+                  <text x="268" y="156" fill="#661016" fontSize="10" fontWeight="700" fontFamily="serif">Nandgaon</text>
+
+                  {/* Core Hubs */}
+                  <text x="588" y="276" fill="#13424B" fontSize="10.5" fontWeight="700" fontFamily="serif">Vrindavan</text>
+                  <text x="615" y="188" fill="#2D5A43" fontSize="9.5" fontWeight="600" fontFamily="serif">Bhandirvan</text>
+                  <text x="646" y="502" fill="#661016" fontSize="9.5" fontWeight="600" fontFamily="serif">Baldeo (Dauji)</text>
+                  <text x="415" y="370" fill="#661016" fontSize="10.5" fontWeight="700" fontFamily="serif">Mathura</text>
+                  <text x="488" y="534" fill="#2D5A43" fontSize="9.5" fontWeight="600" fontFamily="serif">Gokul–Mahavan</text>
+                  <text x="58" y="294" fill="#2D5A43" fontSize="10" fontWeight="700" fontFamily="serif">Kamyavan</text>
+                  <text x="364" y="88" fill="#2D5A43" fontSize="9.5" fontWeight="600" fontFamily="serif">Shergarh / Kosi</text>
                 </g>
 
-                {/* Antique Compass Rose (Top-Right) */}
-                <g transform="translate(724, 82)" opacity="0.72">
-                  <circle r="30" fill="#FAF2E1" fillOpacity="0.65" stroke="#B08436" strokeWidth="1.2" />
+                {/* Antique Compass Rose */}
+                <g transform="translate(724, 82)" opacity="0.76">
+                  <circle r="30" fill="#FAF2E1" fillOpacity="0.72" stroke="#B08436" strokeWidth="1.2" />
                   <circle r="24" fill="none" stroke="#661016" strokeWidth="0.6" strokeDasharray="2 2" />
                   <path d="M0 -24 L5 -5 L24 0 L5 5 L0 24 L-5 5 L-24 0 L-5 -5 Z" fill="#B08436" stroke="#661016" strokeWidth="0.8" />
                   <path d="M0 -24 L4 -4 L0 0 Z" fill="#661016" />
@@ -280,7 +342,7 @@ export function HeritageMap() {
                   <text x="-42" y="4" fill="#745218" fontSize="9" fontFamily="serif">W</text>
                 </g>
 
-                {/* Outer Faint 84 Kos Parikrama Base Trail */}
+                {/* Outer Faint Base Trail */}
                 <path
                   d={fullPathD}
                   fill="none"
@@ -290,20 +352,39 @@ export function HeritageMap() {
                   strokeOpacity="0.38"
                 />
 
-                {/* Animated Progressive Completed Golden-Maroon Trail */}
+                {/* SINGLE PERSISTENT SMOOTH TRAIL — zero remount flicker! */}
                 <motion.path
-                  key={activeDay}
-                  d={activePathD}
+                  d={fullPathD}
                   fill="none"
                   stroke="#661016"
                   strokeWidth="3.2"
                   strokeLinecap="round"
                   pathLength={1}
                   strokeDasharray="1"
-                  initial={{ strokeDashoffset: 0.25, opacity: 0.7 }}
-                  animate={{ strokeDashoffset: 0, opacity: 1 }}
-                  transition={{ duration: 0.85, ease: 'easeInOut' }}
+                  animate={{ strokeDashoffset: Math.max(0, 1 - progressFraction) }}
+                  transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
                   filter="url(#softShadow)"
+                />
+
+                {/* Subtle Flowing Highlight Ring on Selected Pin */}
+                <motion.circle
+                  cx={selectedStop.x}
+                  cy={selectedStop.y}
+                  r={15}
+                  fill="#661016"
+                  fillOpacity={0.14}
+                  stroke="#B08436"
+                  strokeWidth={1.2}
+                  animate={{
+                    cx: selectedStop.x,
+                    cy: selectedStop.y,
+                    scale: [1, 1.18, 1],
+                  }}
+                  transition={{
+                    cx: { duration: 0.35, ease: 'easeOut' },
+                    cy: { duration: 0.35, ease: 'easeOut' },
+                    scale: { duration: 2.2, repeat: Infinity, ease: 'easeInOut' },
+                  }}
                 />
 
                 {/* Interactive Stop Pins */}
@@ -324,7 +405,7 @@ export function HeritageMap() {
                     ? '#2D5A43'
                     : '#B08436';
 
-                  const radius = isSelected ? 8.5 : isStart || isEnd ? 7 : isActiveDay ? 5.2 : 4;
+                  const radius = isSelected ? 7.8 : isStart || isEnd ? 6.5 : isActiveDay ? 5 : 3.8;
 
                   return (
                     <g
@@ -336,11 +417,8 @@ export function HeritageMap() {
                         setActiveDay(stop.day);
                       }}
                     >
-                      {isSelected && (
-                        <circle cx={stop.x} cy={stop.y} r="14" fill="#661016" fillOpacity="0.16" stroke="#661016" strokeWidth="1" />
-                      )}
                       {(isStart || isEnd) && !isSelected && (
-                        <circle cx={stop.x} cy={stop.y} r="11" fill="none" stroke="#661016" strokeWidth="1" strokeDasharray="2 2" />
+                        <circle cx={stop.x} cy={stop.y} r="10.5" fill="none" stroke="#661016" strokeWidth="1" strokeDasharray="2 2" />
                       )}
                       <circle
                         cx={stop.x}
@@ -348,21 +426,21 @@ export function HeritageMap() {
                         r={radius}
                         fill={fill}
                         stroke="#FCF7EC"
-                        strokeWidth={isSelected ? '2' : '1.4'}
-                        style={{ transition: 'all 0.2s ease' }}
+                        strokeWidth={isSelected ? '2' : '1.3'}
+                        style={{ transition: 'r 0.2s ease, fill 0.2s ease' }}
                       />
                     </g>
                   );
                 })}
 
-                {/* Title Cartouche Bottom-Left */}
-                <g transform="translate(32, 34)">
-                  <rect width="198" height="46" rx="6" fill="#FCF7EC" fillOpacity="0.88" stroke="#B08436" strokeWidth="1.2" />
-                  <text x="12" y="20" fill="#661016" fontSize="11.5" fontWeight="bold" fontFamily="serif">
+                {/* Title Cartouche */}
+                <g transform="translate(30, 30)">
+                  <rect width="218" height="48" rx="6" fill="#FCF7EC" fillOpacity="0.92" stroke="#B08436" strokeWidth="1.2" />
+                  <text x="12" y="21" fill="#661016" fontSize="11.5" fontWeight="bold" fontFamily="serif">
                     84 Kos Sacred Loop (~252 km)
                   </text>
-                  <text x="12" y="36" fill="#745218" fontSize="9.5" fontFamily="serif">
-                    Day {activeDay} of 7 • Progress {Math.round((activeDay / 7) * 100)}%
+                  <text x="12" y="37" fill="#745218" fontSize="9.5" fontFamily="serif">
+                    Day {activeDay} of 7 • Stop #{String(selectedStop.seq).padStart(2, '0')} • {Math.round(progressFraction * 100)}%
                   </text>
                 </g>
               </svg>
@@ -370,9 +448,9 @@ export function HeritageMap() {
               {/* Selected Stop Patrika Detail Card */}
               <motion.div
                 key={selectedStop.seq}
-                initial={{ opacity: 0.4, y: 6 }}
+                initial={{ opacity: 0.5, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.22 }}
+                transition={{ duration: 0.2 }}
                 className="mt-3 rounded-xl bg-parchment-50 border border-brass-500/50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
               >
                 <div className="space-y-1">
@@ -430,15 +508,14 @@ export function HeritageMap() {
                   ref={(el) => {
                     dayRefs.current[dayInfo.day] = el;
                   }}
-                  className={`relative rounded-2xl p-5 border transition-all duration-300 ${
+                  className={`relative rounded-2xl p-5 border transition-colors duration-300 ${
                     isActive
-                      ? 'patrika-card border-sindoor-800/60 scale-[1.01]'
-                      : 'bg-parchment-50/70 border-brass-500/35 hover:border-brass-500/70'
+                      ? 'patrika-card border-sindoor-800/60'
+                      : 'bg-parchment-50/75 border-brass-500/35 hover:border-brass-500/70'
                   }`}
                 >
-                  {/* Timeline Node Dot */}
                   <span
-                    className={`absolute -left-[31px] sm:-left-[35px] top-6 w-5 h-5 rounded-full border-2 border-parchment-100 flex items-center justify-center text-[10px] font-bold transition ${
+                    className={`absolute -left-[31px] sm:-left-[35px] top-6 w-5 h-5 rounded-full border-2 border-parchment-100 flex items-center justify-center text-[10px] font-bold transition-colors ${
                       isActive
                         ? 'bg-sindoor-800 text-parchment-50 ring-4 ring-sindoor-800/15'
                         : isCompleted
@@ -449,22 +526,19 @@ export function HeritageMap() {
                     {isCompleted ? '✓' : dayInfo.day}
                   </span>
 
-                  <div className="flex items-start justify-between gap-2 mb-2">
-                    <div>
-                      <div className="text-[11px] uppercase tracking-[0.16em] text-brass-700 font-semibold">
-                        {t(`Day ${dayInfo.day} • ${dayInfo.sectorEn}`, `दिवस ${dayInfo.day} • ${dayInfo.sectorHi}`)}
-                      </div>
-                      <h3 className="font-serif text-xl sm:text-2xl font-bold text-sindoor-800">
-                        {t(dayInfo.titleEn, dayInfo.titleHi)}
-                      </h3>
+                  <div className="mb-2">
+                    <div className="text-[11px] uppercase tracking-[0.16em] text-brass-700 font-semibold">
+                      {t(`Day ${dayInfo.day} • ${dayInfo.sectorEn}`, `दिवस ${dayInfo.day} • ${dayInfo.sectorHi}`)}
                     </div>
+                    <h3 className="font-serif text-xl sm:text-2xl font-bold text-sindoor-800">
+                      {t(dayInfo.titleEn, dayInfo.titleHi)}
+                    </h3>
                   </div>
 
                   <p className="text-xs sm:text-sm text-ink-800/85 leading-relaxed mb-3.5">
                     {t(dayInfo.summaryEn, dayInfo.summaryHi)}
                   </p>
 
-                  {/* Ordered Stop Chips */}
                   <div className="flex flex-wrap gap-1.5 mb-3">
                     {stops.map((st) => {
                       const active = selectedStop.seq === st.seq;
