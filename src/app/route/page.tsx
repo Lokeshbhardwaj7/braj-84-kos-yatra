@@ -6,6 +6,7 @@ import { SITE } from '@/data/site';
 import { LotusDivider } from '@/components/LotusDivider';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/route' },
   title: 'Complete Braj 84 Kos Parikrama Route, 58 Stops & 12 Vans List',
   description:
     'Geographically ordered 7-day Braj 84 Kos Yatra itinerary covering Chandra Sarovar, Govardhan, Radha Kund, Kamyavan (Kaman), Barsana, Nandgaon, Shergarh, Vrindavan, Bhandirvan, Gokul, Mahavan, Baldeo & Mathura.',

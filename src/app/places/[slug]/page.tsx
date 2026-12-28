@@ -16,6 +16,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const place = PLACE_GUIDES.find((p) => p.slug === slug);
   if (!place) return {};
   return {
+    alternates: { canonical: `/places/${place.slug}` },
     title: place.titleEn,
     description: place.seoDescription,
     openGraph: {

@@ -1,5 +1,10 @@
 import { HomeClient } from '@/components/HomeClient';
-import { FAQS, SITE } from '@/data/site';
+import { FAQS, SITE, YOUTUBE_RECAPS } from '@/data/site';
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  alternates: { canonical: '/' },
+};
 
 const eventJsonLd = {
   '@context': 'https://schema.org',
@@ -56,6 +61,24 @@ const faqJsonLd = {
   })),
 };
 
+const videosJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  itemListElement: YOUTUBE_RECAPS.map((v, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    item: {
+      '@type': 'VideoObject',
+      name: v.titleEn,
+      description: `${v.titleEn} — Braj 84 Kos Darshan Yatra recap from Govind Ke Gun Gaiye.`,
+      thumbnailUrl: `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`,
+      uploadDate: '2022-03-11T00:00:00+05:30',
+      embedUrl: `https://www.youtube-nocookie.com/embed/${v.id}`,
+      contentUrl: `https://www.youtube.com/watch?v=${v.id}`,
+    },
+  })),
+};
+
 export default function HomePage() {
   return (
     <>
@@ -66,6 +89,10 @@ export default function HomePage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(videosJsonLd) }}
       />
       <HomeClient />
     </>

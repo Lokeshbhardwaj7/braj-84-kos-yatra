@@ -5,6 +5,7 @@ import { SITE } from '@/data/site';
 import { LotusDivider } from '@/components/LotusDivider';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/about' },
   title: 'About Pujya Shri Pooran Prakash Kaushik Ji Maharaj & Adhyatm Peeth',
   description:
     'Learn about Adhyatm Peethadheeshwar Pujya Shri Pooran Prakash Kaushik Ji Maharaj, Adhyatm Peeth Chandra Sarovar (Parasoli, Govardhan), and Shri Radha Krishna Sewa Samiti.',

@@ -22,9 +22,9 @@ export function Header() {
   return (
     <header className="sticky top-0 z-50 no-print">
       {/* Slim Sacred Top Ribbon */}
-      <div className="bg-sindoor-800 text-parchment-50 text-[11px] sm:text-xs py-1.5 px-4 border-b border-brass-500/50">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2 font-devanagari tracking-wide truncate">
+      <div className="bg-sindoor-800 text-parchment-50 text-[10.5px] sm:text-xs py-1.5 px-3 sm:px-4 border-b border-brass-500/50">
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 font-devanagari tracking-wide min-w-0">
             <SmallRosette />
             <span className="truncate">{SITE.invocation}</span>
             <span className="hidden md:inline text-brass-400/90">•</span>
@@ -34,26 +34,26 @@ export function Header() {
           </div>
           <a
             href={`tel:+${SITE.phoneRaw}`}
-            className="flex items-center gap-1.5 text-parchment-100 hover:text-brass-400 transition whitespace-nowrap"
+            className="flex items-center gap-1 text-parchment-100 hover:text-brass-400 transition whitespace-nowrap shrink-0"
           >
             <Phone className="w-3 h-3" />
-            <span>{SITE.phoneDisplay}</span>
+            <span className="hidden xs:inline sm:inline">{SITE.phoneDisplay}</span>
           </a>
         </div>
       </div>
 
       {/* Main Nav Bar */}
       <div className="bg-parchment-50/95 backdrop-blur-md border-b border-brass-500/40 shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <Link href="/" className="flex items-center gap-2.5 group shrink-0">
-            <div className="w-9 h-9 rounded-full border border-brass-500 bg-sindoor-800 text-parchment-50 flex items-center justify-center shadow-sm">
-              <span className="font-devanagari text-lg leading-none pt-0.5">श्री</span>
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-4">
+          <Link href="/" className="flex items-center gap-2 sm:gap-2.5 group min-w-0">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-brass-500 bg-sindoor-800 text-parchment-50 flex items-center justify-center shadow-sm shrink-0">
+              <span className="font-devanagari text-base sm:text-lg leading-none pt-0.5">श्री</span>
             </div>
-            <div className="leading-tight">
-              <div className="font-serif font-bold text-sindoor-800 text-lg sm:text-xl tracking-tight group-hover:text-peacock-700 transition">
+            <div className="leading-tight min-w-0">
+              <div className="font-serif font-bold text-sindoor-800 text-base sm:text-xl tracking-tight group-hover:text-peacock-700 transition truncate">
                 {t('Braj 84 Kos Yatra', 'बृज चौरासी कोस यात्रा')}
               </div>
-              <div className="text-[10px] sm:text-[11px] uppercase tracking-[0.14em] text-brass-700 font-medium">
+              <div className="text-[9.5px] sm:text-[11px] uppercase tracking-[0.12em] sm:tracking-[0.14em] text-brass-700 font-medium truncate">
                 {t('Adhyatm Peeth • Govardhan', 'अध्यात्म पीठ • गोवर्धन')}
               </div>
             </div>

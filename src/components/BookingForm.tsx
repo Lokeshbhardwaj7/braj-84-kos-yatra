@@ -41,6 +41,7 @@ export function BookingForm() {
   const [country, setCountry] = useState('United Kingdom');
   const [emergencyContact, setEmergencyContact] = useState('');
   const [notes, setNotes] = useState('');
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [demoPayMethod, setDemoPayMethod] = useState<'UPI' | 'CARD' | 'NETBANKING'>('UPI');
   const [travellers, setTravellers] = useState<TravellerDraft[]>([emptyTraveller(false), emptyTraveller(false)]);
   const [submitting, setSubmitting] = useState(false);
@@ -85,7 +86,23 @@ export function BookingForm() {
       setError(t('Please fill all required primary contact fields.', 'कृपया सभी आवश्यक संपर्क विवरण भरें।'));
       return;
     }
-    // Autofill first traveller name from primaryName if blank
+    const digits = phone.replace(/\D/g, '');
+    if (nationalityType === 'indian' ? digits.length < 10 : digits.length < 7) {
+      setError(t('Please enter a valid mobile / WhatsApp number.', 'कृपया एक मान्य मोबाइल / व्हाट्सऐप नंबर दर्ज करें।'));
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setError(t('Please enter a valid email address.', 'कृपया एक मान्य ईमेल पता दर्ज करें।'));
+      return;
+    }
+    if (nationalityType === 'foreigner' && !travellers[0]?.visaStatus.trim()) {
+      setError(t('Please enter Indian visa status for foreign national booking.', 'विदेशी यात्रियों हेतु भारतीय वीज़ा स्थिति दर्ज करना आवश्यक है।'));
+      return;
+    }
+    if (!acceptedTerms) {
+      setError(t('Please accept the booking & ID proof policy to continue.', 'कृपया आगे बढ़ने से पहले बुकिंग एवं ID नीति स्वीकार करें।'));
+      return;
+    }
     setTravellers((prev) =>
       prev.map((tr, i) => (i === 0 && !tr.fullName.trim() ? { ...tr, fullName: primaryName } : tr))
     );
@@ -294,15 +311,15 @@ export function BookingForm() {
               <div className="grid sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-semibold text-ink-800 mb-1">{t('Full Name *', 'पूरा नाम *')}</label>
-                  <input required value={primaryName} onChange={(e) => setPrimaryName(e.target.value)} className="w-full rounded-lg border border-brass-500/50 bg-parchment-50 px-3.5 py-2.5 text-sm focus:outline-none focus:border-sindoor-800" placeholder="e.g., Ramesh Agarwal" />
+                  <input required autoComplete="name" value={primaryName} onChange={(e) => setPrimaryName(e.target.value)} className="w-full rounded-lg border border-brass-500/50 bg-parchment-50 px-3.5 py-2.5 text-sm focus:outline-none focus:border-sindoor-800" placeholder="e.g., Ramesh Agarwal" />
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-ink-800 mb-1">{t('Mobile / WhatsApp *', 'मोबाइल / व्हाट्सऐप *')}</label>
-                  <input required value={phone} onChange={(e) => setPhone(e.target.value)} className="w-full rounded-lg border border-brass-500/50 bg-parchment-50 px-3.5 py-2.5 text-sm focus:outline-none focus:border-sindoor-800" placeholder="+91 98XXXXXXXX" />
+                  <input required type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} className="w-full rounded-lg border border-brass-500/50 bg-parchment-50 px-3.5 py-2.5 text-sm focus:outline-none focus:border-sindoor-800" placeholder="+91 98XXXXXXXX" />
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-ink-800 mb-1">{t('Email Address *', 'ईमेल पता *')}</label>
-                  <input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="w-full rounded-lg border border-brass-500/50 bg-parchment-50 px-3.5 py-2.5 text-sm focus:outline-none focus:border-sindoor-800" placeholder="name@email.com" />
+                  <input required type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className="w-full rounded-lg border border-brass-500/50 bg-parchment-50 px-3.5 py-2.5 text-sm focus:outline-none focus:border-sindoor-800" placeholder="name@email.com" />
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-ink-800 mb-1">{t('City / State *', 'शहर / राज्य *')}</label>
@@ -413,6 +430,38 @@ export function BookingForm() {
               <textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} className="w-full rounded-lg border border-brass-500/50 bg-parchment-50 px-3.5 py-2 text-sm" placeholder={t('Arrival train timing, elderly requirements, etc.', 'आगमन समय या अन्य अनुरोध...')} />
             </div>
 
+            {/* Terms & Privacy Consent */}
+            <label className="flex items-start gap-2.5 text-xs text-ink-800/85 bg-parchment-100/80 border border-brass-500/35 rounded-xl p-3 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={acceptedTerms}
+                onChange={(e) => setAcceptedTerms(e.target.checked)}
+                className="mt-0.5 accent-sindoor-800 w-4 h-4 shrink-0"
+              />
+              <span>
+                {t(
+                  'I agree to the ',
+                  'मैं '
+                )}
+                <Link href="/policies" target="_blank" className="underline font-semibold text-peacock-700 hover:text-sindoor-800">
+                  {t('Refund, Cancellation & ID Privacy Policy', 'रिफंड, रद्दीकरण एवं ID गोपनीयता नीति')}
+                </Link>
+                {t(
+                  ' and confirm original ID will be carried at Yatra reporting.',
+                  ' से सहमत हूँ और यात्रा के दिन मूल पहचान पत्र साथ लाने की पुष्टि करता/करती हूँ।'
+                )}
+              </span>
+            </label>
+
+            {/* Compact Mobile Fee Bar */}
+            <div className="lg:hidden rounded-xl bg-parchment-200/70 border border-brass-500/50 px-4 py-3 flex items-center justify-between text-xs">
+              <div>
+                <div className="text-ink-800/75">{t(`${travellerCount} Pilgrim(s) • Balance ₹${balanceTotal.toLocaleString('en-IN')}`, `${travellerCount} यात्री • शेष ₹${balanceTotal.toLocaleString('en-IN')}`)}</div>
+                <div className="font-bold text-peacock-700 text-sm">{t('Advance Now:', 'अभी अग्रिम:')} ₹{advanceTotal.toLocaleString('en-IN')}</div>
+              </div>
+              <span className="text-[11px] font-semibold text-sindoor-800">14–20 Feb</span>
+            </div>
+
             {error && <div className="text-sm text-sindoor-800 font-medium bg-sindoor-800/10 rounded-lg px-4 py-2">{error}</div>}
 
             <button
@@ -460,6 +509,38 @@ export function BookingForm() {
                   <div className="text-xs font-semibold">{m.label}</div>
                 </button>
               ))}
+            </div>
+
+            {/* Terms & Privacy Consent */}
+            <label className="flex items-start gap-2.5 text-xs text-ink-800/85 bg-parchment-100/80 border border-brass-500/35 rounded-xl p-3 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={acceptedTerms}
+                onChange={(e) => setAcceptedTerms(e.target.checked)}
+                className="mt-0.5 accent-sindoor-800 w-4 h-4 shrink-0"
+              />
+              <span>
+                {t(
+                  'I agree to the ',
+                  'मैं '
+                )}
+                <Link href="/policies" target="_blank" className="underline font-semibold text-peacock-700 hover:text-sindoor-800">
+                  {t('Refund, Cancellation & ID Privacy Policy', 'रिफंड, रद्दीकरण एवं ID गोपनीयता नीति')}
+                </Link>
+                {t(
+                  ' and confirm original ID will be carried at Yatra reporting.',
+                  ' से सहमत हूँ और यात्रा के दिन मूल पहचान पत्र साथ लाने की पुष्टि करता/करती हूँ।'
+                )}
+              </span>
+            </label>
+
+            {/* Compact Mobile Fee Bar */}
+            <div className="lg:hidden rounded-xl bg-parchment-200/70 border border-brass-500/50 px-4 py-3 flex items-center justify-between text-xs">
+              <div>
+                <div className="text-ink-800/75">{t(`${travellerCount} Pilgrim(s) • Balance ₹${balanceTotal.toLocaleString('en-IN')}`, `${travellerCount} यात्री • शेष ₹${balanceTotal.toLocaleString('en-IN')}`)}</div>
+                <div className="font-bold text-peacock-700 text-sm">{t('Advance Now:', 'अभी अग्रिम:')} ₹{advanceTotal.toLocaleString('en-IN')}</div>
+              </div>
+              <span className="text-[11px] font-semibold text-sindoor-800">14–20 Feb</span>
             </div>
 
             {error && <div className="text-sm text-sindoor-800 font-medium bg-sindoor-800/10 rounded-lg px-4 py-2">{error}</div>}

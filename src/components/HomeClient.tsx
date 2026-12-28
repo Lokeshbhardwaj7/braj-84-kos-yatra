@@ -22,6 +22,7 @@ import { EXCLUSIONS, INCLUSIONS, SITE, TRUST_PILLARS } from '@/data/site';
 import { useLang } from '@/lib/i18n';
 import { HeritageMap } from './HeritageMap';
 import { HeritageGallery } from './HeritageGallery';
+import { TravelGuideStrip } from './TravelGuideStrip';
 import { YoutubeRecaps } from './YoutubeRecaps';
 import { FaqSection } from './FaqSection';
 import { LotusDivider } from './LotusDivider';
@@ -139,7 +140,7 @@ export function HomeClient() {
               transition={{ duration: 0.75, ease: 'easeOut' }}
               className="lg:col-span-5 flex flex-col items-center"
             >
-              <div className="relative w-full max-w-[390px] aspect-[4/4.6] flex items-end justify-center">
+              <div className="relative w-full max-w-[330px] sm:max-w-[390px] aspect-[4/4.6] flex items-end justify-center">
                 {/* Custom Bespoke Vector Arch Frame (no reused poster plate!) */}
                 <svg
                   viewBox="0 0 400 460"
@@ -390,6 +391,9 @@ export function HomeClient() {
           </div>
         </div>
       </section>
+
+      {/* TRAVEL GUIDE: WEATHER, PACKING & HOW TO REACH */}
+      <TravelGuideStrip />
 
       {/* FAQ SECTION */}
       <FaqSection />

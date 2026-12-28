@@ -64,18 +64,18 @@ export function HeritageGallery() {
   const { t } = useLang();
 
   return (
-    <section className="py-20 px-4 sm:px-6 border-b border-brass-500/35 paper-grain">
-      <div className="max-w-7xl mx-auto space-y-10">
+    <section className="py-14 sm:py-20 px-4 sm:px-6 border-b border-brass-500/35 paper-grain">
+      <div className="max-w-7xl mx-auto space-y-8 sm:space-y-10">
         {/* Heading */}
         <Reveal className="text-center max-w-3xl mx-auto">
-          <div className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-brass-700 font-semibold mb-2">
+          <div className="inline-flex items-center gap-2 text-[11px] sm:text-xs uppercase tracking-[0.2em] text-brass-700 font-semibold mb-2">
             <Sparkles className="w-3.5 h-3.5 text-sindoor-800" />
             {t('Hand-Painted Braj Heritage Collection', 'बृज धरोहर कला झलकियां')}
           </div>
-          <h2 className="font-serif text-3xl sm:text-5xl font-bold text-sindoor-800">
+          <h2 className="font-serif text-3xl sm:text-5xl font-bold text-sindoor-800 leading-tight">
             {t('Sacred Lands of Radha–Krishna', 'श्री राधा–कृष्ण की पावन लीला भूमि')}
           </h2>
-          <LotusDivider className="my-4" />
+          <LotusDivider className="my-3.5 sm:my-4" />
           <p className="text-sm sm:text-base text-ink-800/85">
             {t(
               'Experience the timeless spirit of Govardhan, Barsana, Nandgaon, Kamyavan, Vrindavan & Mathura — crafted in traditional Nathdwara Pichwai & Braj watercolor harmony.',
@@ -84,29 +84,34 @@ export function HeritageGallery() {
           </p>
         </Reveal>
 
-        {/* Hero Feature Mural: Radha Krishna, Cow, Peacock, Kadamba & Yamuna */}
+        {/* Hero Feature Mural — Mobile stacks caption cleanly BELOW artwork so Radha-Krishna's faces are 100% unobstructed! */}
         <Reveal>
-          <div className="patrika-card rounded-2xl p-2.5 sm:p-3.5 overflow-hidden group">
-            <div className="relative rounded-xl overflow-hidden aspect-[16/9] max-h-[540px] w-full bg-parchment-200">
-              <motion.img
-                src="/images/art/radha-krishna-pichwai.jpg"
-                alt="Traditional Pichwai painting of Shri Radha Rani and Shri Krishna beneath a flowering Kadamba tree with cows, peacock and lotuses"
-                initial={{ scale: 1.04 }}
-                whileInView={{ scale: 1 }}
-                viewport={{ once: true, amount: 0.25 }}
-                transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
-                className="w-full h-full object-cover object-center group-hover:scale-[1.025] transition duration-700"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-ink-900/75 via-ink-900/15 to-transparent" />
-              <div className="absolute bottom-0 left-0 right-0 p-5 sm:p-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4 text-parchment-50">
+          <div className="patrika-card rounded-2xl p-2 sm:p-3.5 overflow-hidden group">
+            <div className="relative rounded-xl overflow-hidden bg-parchment-200">
+              <div className="aspect-[16/10] sm:aspect-[16/9] sm:max-h-[540px] w-full overflow-hidden">
+                <motion.img
+                  src="/images/art/radha-krishna-pichwai.jpg"
+                  alt="Traditional Pichwai painting of Shri Radha Rani and Shri Krishna beneath a flowering Kadamba tree with cows, peacock and lotuses"
+                  initial={{ scale: 1.03 }}
+                  whileInView={{ scale: 1 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
+                  className="w-full h-full object-cover object-[72%_28%] sm:object-center group-hover:scale-[1.02] transition duration-700"
+                />
+              </div>
+              {/* Desktop overlay gradient only */}
+              <div className="hidden sm:block absolute inset-0 bg-gradient-to-t from-ink-900/78 via-ink-900/15 to-transparent pointer-events-none" />
+
+              {/* Mobile: solid maroon footer panel BELOW image; Desktop: clean bottom overlay */}
+              <div className="bg-sindoor-900 sm:bg-transparent p-4 sm:p-8 sm:absolute sm:bottom-0 sm:left-0 sm:right-0 flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4 text-parchment-50">
                 <div className="max-w-2xl">
-                  <div className="font-devanagari text-brass-400 text-base sm:text-lg mb-1">
+                  <div className="font-devanagari text-brass-400 text-sm sm:text-lg mb-0.5 sm:mb-1">
                     ॥ जय श्री राधा वल्लभ लालजी की जय ॥
                   </div>
-                  <h3 className="font-serif text-2xl sm:text-4xl font-bold leading-tight">
+                  <h3 className="font-serif text-xl sm:text-4xl font-bold leading-tight">
                     {t('One Sacred Circle. 58 Timeless Leela Sites.', 'एक पावन परिक्रमा। 58 अनंत लीला स्थल।')}
                   </h3>
-                  <p className="text-xs sm:text-sm text-parchment-100/85 mt-1">
+                  <p className="text-xs sm:text-sm text-parchment-100/85 mt-1 leading-relaxed">
                     {t(
                       'From Giriraj Govardhan & Barsana’s hills to Yamuna’s twilight ghats and the ancient kadamba groves.',
                       'गिरिराज गोवर्धन व बरसाना के शिखरों से यमुना के पावन घाटों और प्राचीन कदम्ब कुंजों तक।'
@@ -125,10 +130,10 @@ export function HeritageGallery() {
           </div>
         </Reveal>
 
-        {/* 5 Destination Artwork Cards */}
-        <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        {/* 5 Destination Artwork Cards — Smooth horizontal swipe strip on mobile, clean 2/3/5 grid on tablet/desktop */}
+        <div className="flex sm:grid sm:grid-cols-2 lg:grid-cols-5 gap-4 overflow-x-auto sm:overflow-visible snap-x snap-mandatory pb-2 sm:pb-0 -mx-4 px-4 sm:mx-0 sm:px-0">
           {PLACE_ART_CARDS.map((card, idx) => (
-            <Reveal key={card.slug} delay={idx * 0.06}>
+            <Reveal key={card.slug} delay={idx * 0.05} className="shrink-0 w-[76vw] max-w-[290px] sm:w-auto sm:max-w-none snap-start">
               <Link
                 href={`/places/${card.slug}`}
                 className="patrika-card rounded-2xl overflow-hidden group flex flex-col h-full hover:-translate-y-1 transition duration-300"
@@ -137,9 +142,9 @@ export function HeritageGallery() {
                   <img
                     src={card.src}
                     alt={card.titleEn}
-                    className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                    className="w-full h-full object-cover object-center group-hover:scale-105 transition duration-500"
                   />
-                  <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-sindoor-800/90 text-parchment-50 text-[10px] font-semibold border border-brass-400/50">
+                  <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-sindoor-800/92 text-parchment-50 text-[10px] font-semibold border border-brass-400/50">
                     {t(card.tagEn, card.tagHi)}
                   </span>
                 </div>
@@ -148,7 +153,7 @@ export function HeritageGallery() {
                     <h3 className="font-serif font-bold text-base text-sindoor-800 leading-snug group-hover:text-peacock-700 transition">
                       {t(card.titleEn, card.titleHi)}
                     </h3>
-                    <p className="text-[11.5px] text-ink-800/80 mt-1 leading-relaxed">
+                    <p className="text-xs text-ink-800/80 mt-1 leading-relaxed">
                       {t(card.descEn, card.descHi)}
                     </p>
                   </div>
@@ -160,6 +165,10 @@ export function HeritageGallery() {
             </Reveal>
           ))}
         </div>
+
+        <p className="sm:hidden text-center text-[11px] text-brass-700 font-medium -mt-4">
+          ← {t('Swipe to explore all 5 sacred regions', 'सभी 5 पावन क्षेत्र देखने हेतु स्वाइप करें')} →
+        </p>
 
         <p className="text-center text-[11px] text-ink-800/60">
           {t(

@@ -3,6 +3,7 @@ import { BookingForm } from '@/components/BookingForm';
 import { LotusDivider } from '@/components/LotusDivider';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/book' },
   title: 'Book Braj 84 Kos Yatra (Feb 2027) — ₹1,500 Confirmation Seat',
   description:
     'Reserve your seat for the 7-day Braj 84 Kos Darshan Yatra (14–20 February 2027). Indian & Foreign pilgrims welcome. Pay ₹1,500/person advance, balance on arrival.',

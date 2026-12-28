@@ -3,6 +3,7 @@ import { LotusDivider } from '@/components/LotusDivider';
 import { SITE } from '@/data/site';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/policies' },
   title: 'Refund, Cancellation, Privacy & ID Proof Policy',
   description:
     'Transparent booking terms, ₹1,500 seat confirmation advance rules, cancellation & refund guidance, and pilgrim ID privacy policy for Braj 84 Kos Darshan Yatra.',
