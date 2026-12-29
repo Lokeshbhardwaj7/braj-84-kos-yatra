@@ -30,11 +30,11 @@ export function YoutubeRecaps() {
           </p>
         </div>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="flex sm:grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 overflow-x-auto sm:overflow-visible snap-x snap-mandatory pb-2 sm:pb-0 -mx-4 px-4 sm:mx-0 sm:px-0">
           {YOUTUBE_RECAPS.map((vid) => {
             const isPlaying = playingId === vid.id;
             return (
-              <div key={vid.id} className="patrika-card rounded-2xl overflow-hidden flex flex-col">
+              <div key={vid.id} className="patrika-card rounded-2xl overflow-hidden flex flex-col shrink-0 w-[82vw] max-w-[340px] sm:w-auto sm:max-w-none snap-start">
                 <div className="relative aspect-video bg-gradient-to-br from-sindoor-900 via-sindoor-800 to-peacock-800">
                   {isPlaying ? (
                     <iframe
@@ -99,7 +99,11 @@ export function YoutubeRecaps() {
           })}
         </div>
 
-        <div className="text-center mt-10 flex flex-wrap items-center justify-center gap-3">
+        <p className="sm:hidden text-center text-[11px] text-brass-700 font-medium mt-3">
+          ← {t('Swipe to watch Day 1 to Day 6 recaps', 'दिवस 1 से 6 तक के वीडियो हेतु स्वाइप करें')} →
+        </p>
+
+        <div className="text-center mt-8 sm:mt-10 flex flex-wrap items-center justify-center gap-3">
           <a
             href={SITE.youtubePlaylistUrl}
             target="_blank"

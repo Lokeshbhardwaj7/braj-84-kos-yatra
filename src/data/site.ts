@@ -50,35 +50,35 @@ export const SITE = {
 
 export const INCLUSIONS = {
   en: [
-    'All 7-day group road travel across Braj (UP & Rajasthan sector) in comfortable bus / traveller',
-    'Clean dharamshala / guesthouse stay on sharing basis (private family rooms on request)',
-    'Pure sattvik vegetarian breakfast, lunch, evening tea & dinner (prasadam-style)',
-    'Daily guided darshan sequence, katha/leela narration & sankalp coordination',
-    'Dedicated volunteer support desk for senior citizens & first-time pilgrims',
-    'No hidden booking fee — only ₹1,500/person advance, remaining balance at reporting',
+    'Exclusive comfortable AC cars for all 7 days — reaching narrow Braj lanes & hidden groves where big buses cannot go',
+    'Premium yet organic, peaceful Braj-bhav stay rooted in authentic local hospitality (private family rooms on request)',
+    '100% pure Shuddh Vaishnav sattvik meals, morning tea & prasadam (strictly no onion, no garlic)',
+    'Rare & hidden (Gupt) darshans very few pilgrims ever reach — curated by residents whose home is Braj',
+    'Deep spiritual narration & significance (Mahatva & Leela Katha) explained lovingly at every sacred stop',
+    'Dedicated senior-friendly volunteer support & transparent ₹1,500/person advance (balance face-to-face at Parasoli)',
   ],
   hi: [
-    'संपूर्ण 7 दिवसीय बृज यात्रा (उ.प्र. व राजस्थान क्षेत्र) हेतु आरामदायक वाहन व्यवस्था',
-    'साफ-सुथरा आवास (शेयरिंग आधार पर; परिवार हेतु निजी कक्ष अनुरोध पर उपलब्ध)',
-    'शुद्ध सात्विक भोजन, प्रातः चाय, नाश्ता एवं प्रसाद व्यवस्था',
-    'प्रत्येक लीला स्थल का क्रमबद्ध दर्शन, कथा श्रवण एवं संकल्प मार्गदर्शन',
-    'वरिष्ठ नागरिकों व पहली बार आने वाले श्रद्धालुओं हेतु समर्पित सेवा दल',
-    'कोई छिपा शुल्क नहीं — अभी मात्र ₹1,500/व्यक्ति बुकिंग राशि, शेष यात्रा पर',
+    'संपूर्ण 7 दिन आरामदायक AC कार की सुविधा — संकरी बृज गलियों व गुप्त वनों तक सरल पहुँच जहाँ बड़ी बसें नहीं जा पातीं',
+    'प्रीमियम किंतु पूर्णतः ऑर्गेनिक, शांत एवं मूल बृज भाव व रहन-सहन से जुड़ी आतिथ्य-आवास व्यवस्था',
+    'शुद्ध वैष्णव सात्विक भोजन, प्रातः चाय एवं प्रसाद (बिना प्याज-लहसुन, पूर्ण स्वच्छता व भाव के साथ)',
+    'बृज के वे गुप्त व दुर्लभ लीला स्थल जहाँ बहुत कम लोग पहुँच पाते हैं — क्योंकि हमारा अपना निवास ही बृजधाम है',
+    'प्रत्येक स्थान की शास्त्रीय महत्ता, लीला इतिहास एवं कथा का गहन व भावपूर्ण मार्गदर्शन',
+    'कोई छिपा शुल्क नहीं — अभी मात्र ₹1,500/व्यक्ति बुकिंग राशि, शेष यात्रा के दिन परासौली में',
   ],
 };
 
 export const EXCLUSIONS = {
   en: [
-    'Train/flight travel to and from Mathura Junction / Delhi / Agra',
-    'Personal temple offerings, daan, puja samagri, and shopping',
-    'Private VIP darshan charges or personal auto/e-rickshaw rides',
-    'Medical expenses or personal travel insurance',
+    'We do NOT use crowded economy buses, large luxury tourist coaches, or cramped Sumo vehicles',
+    'Train or flight travel to and from Mathura Junction / Agra / Delhi',
+    'Personal temple offerings, daan, puja samagri, and local shopping',
+    'Individual VIP darshan fees, personal medical expenses, or travel insurance',
   ],
   hi: [
+    'हम भीड़ वाली इकोनॉमी बस, लक्ज़री टूरिस्ट कोच या असुविधाजनक सूमो वाहन की व्यवस्था नहीं देते',
     'मथुरा जंक्शन / आगरा / दिल्ली तक आने-जाने का रेल या हवाई किराया',
     'व्यक्तिगत मंदिर भेंट, दान, पूजन सामग्री एवं खरीदारी',
-    'निजी VIP दर्शन शुल्क अथवा व्यक्तिगत ऑटो/ई-रिक्शा किराया',
-    'व्यक्तिगत चिकित्सा व्यय अथवा यात्रा बीमा',
+    'निजी VIP दर्शन शुल्क, व्यक्तिगत चिकित्सा व्यय अथवा यात्रा बीमा',
   ],
 };
 
@@ -148,10 +148,10 @@ export const FAQS = [
     aHi: 'फ़रवरी 2027 की 7-दिवसीय यात्रा में अपनी सीट सुरक्षित करने के लिए अभी मात्र ₹1,500 प्रति व्यक्ति कन्फर्मेशन राशि जमा की जाती है (डेमो मोड में कोई वास्तविक भुगतान नहीं लिया जा रहा है)। शेष राशि यात्रा के दिन परासौली (गोवर्धन) में सामने जमा करनी होती है।',
   },
   {
-    qEn: 'Do we have to walk all 84 Kos (252 km) on foot?',
-    aEn: 'No. This is a comfortable vehicle-supported darshan yatra covering major vans, kunds, and temples across Uttar Pradesh and Rajasthan in 7 days. Short, gentle walks inside temple lanes and sacred groves are involved, making it suitable for families and senior citizens.',
-    qHi: 'क्या पूरी चौरासी कोस (252 किमी) यात्रा पैदल करनी होगी?',
-    aHi: 'नहीं। यह 7 दिवसीय वाहन-सहायता प्राप्त दर्शन यात्रा है, जिसमें सभी प्रमुख वन, कुण्ड और मंदिर आरामदायक बस/ट्रैवलर से कवर किए जाते हैं। केवल मंदिर गलियों व परिक्रमा स्थलों पर हल्का पैदल चलना होता है।',
+    qEn: 'Do we have to walk all 84 Kos (252 km) on foot? What vehicles do you use?',
+    aEn: 'No — you do not walk 252 km. We strictly avoid crowded economy buses, large luxury coaches, and cramped Sumo vehicles. Your entire 7-day pilgrimage is conducted in comfortable AC cars so families and seniors stay relaxed and we can effortlessly enter narrow heritage lanes and hidden (Gupt) groves inaccessible to big buses.',
+    qHi: 'क्या पूरी चौरासी कोस पैदल करनी होगी? और वाहन कौन-से रहते हैं?',
+    aHi: 'नहीं, 252 किमी पैदल नहीं चलना होता। हम भीड़ वाली इकोनॉमी बस, बड़ी लक्ज़री कोच या सूमो का उपयोग बिल्कुल नहीं करते। संपूर्ण 7 दिवसीय यात्रा आरामदायक AC कारों में कराई जाती है, जिससे वरिष्ठ नागरिक सहज रहते हैं और हम बृज की संकरी गलियों व गुप्त वनों तक सरलता से पहुँच पाते हैं।',
   },
   {
     qEn: 'Can foreign nationals and NRIs join this yatra?',
@@ -193,31 +193,31 @@ export const FAQS = [
 
 export const TRUST_PILLARS = [
   {
-    icon: 'shield',
-    titleEn: 'Transparent ₹1,500 Seat Lock',
-    titleHi: 'पारदर्शी ₹1,500 सीट बुकिंग',
-    descEn: 'No full upfront pressure. Pay only confirmation advance; settle balance face-to-face at Parasoli.',
-    descHi: 'पूरा भुगतान पहले देने की आवश्यकता नहीं। शेष राशि परासौली पहुँचकर सामने दें।',
+    icon: 'car',
+    titleEn: 'AC Cars Only — No Bus / Sumo',
+    titleHi: 'केवल AC कारें — बस या सूमो नहीं',
+    descEn: 'We never crowd pilgrims into buses or Sumos. Dedicated AC cars reach even quiet, narrow heritage lanes.',
+    descHi: 'भीड़ भरी बस, लक्ज़री कोच या सूमो नहीं — केवल आरामदायक AC कारों से शांत एवं सुगम यात्रा।',
   },
   {
     icon: 'scroll',
-    titleEn: 'Guided by Katha Vyas Maharaj Ji',
-    titleHi: 'पूज्य महाराज जी का सानिध्य',
-    descEn: 'Authentic spiritual storytelling of every Van, Kund & Leela — not a rushed commercial bus trip.',
-    descHi: 'केवल दर्शनीय स्थलों की दौड़ नहीं, बल्कि प्रत्येक वन, कुण्ड व लीला का भावपूर्ण श्रवण।',
+    titleEn: 'Rare Hidden (Gupt) Darshans',
+    titleHi: 'बृज के गुप्त व दुर्लभ दर्शन',
+    descEn: 'Because Braj is our home, we take you to untouched sacred sthalis very few visitors ever discover — with full mahatva explained.',
+    descHi: 'हमारा अपना निवास ही बृजधाम है — इसलिए ऐसे दुर्लभ गुप्त स्थलों के दर्शन व महत्ता जहाँ बहुत कम लोग पहुँच पाते हैं।',
   },
   {
     icon: 'utensils',
-    titleEn: 'Pure Sattvik Braj Prasadam',
-    titleHi: 'शुद्ध सात्विक बृज प्रसाद',
-    descEn: 'Fresh, clean vegetarian meals without onion or garlic prepared daily for pilgrims.',
-    descHi: 'श्रद्धालुओं हेतु प्रतिदिन स्वच्छ एवं शुद्ध सात्विक शाकाहारी भोजन व्यवस्था।',
+    titleEn: 'Shuddh Vaishnav Sattvik Bhojan',
+    titleHi: 'शुद्ध वैष्णव सात्विक भोजन',
+    descEn: 'Organic, fresh traditional Braj meals prepared with devotion — strictly vegetarian, zero onion or garlic.',
+    descHi: 'ऑर्गेनिक एवं पारंपरिक बृज भाव से बना शुद्ध वैष्णव शाकाहारी भोजन व प्रसाद (बिना प्याज-लहसुन)।',
   },
   {
-    icon: 'heart',
-    titleEn: 'Senior-Friendly & Family Safe',
-    titleHi: 'वरिष्ठ नागरिकों व परिवार हेतु अनुकूल',
-    descEn: 'Thoughtful pacing, vehicle support to temple approaches, and volunteer assistance throughout.',
-    descHi: 'संतुलित गति, वाहन सुविधा और पूरी यात्रा में समर्पित सेवा दल का सहयोग।',
+    icon: 'shield',
+    titleEn: 'Transparent ₹1,500 Seat Lock',
+    titleHi: 'पारदर्शी ₹1,500 सीट बुकिंग',
+    descEn: 'No full upfront pressure. Pay only confirmation advance; settle the balance face-to-face at Parasoli.',
+    descHi: 'पूरा भुगतान पहले देने की आवश्यकता नहीं। शेष राशि परासौली पहुँचकर सामने दें।',
   },
 ];

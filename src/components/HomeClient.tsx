@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import {
   ArrowRight,
   CalendarDays,
+  Car,
   CheckCircle2,
   Clock,
   ExternalLink,
@@ -22,6 +23,7 @@ import { EXCLUSIONS, INCLUSIONS, SITE, TRUST_PILLARS } from '@/data/site';
 import { useLang } from '@/lib/i18n';
 import { HeritageMap } from './HeritageMap';
 import { HeritageGallery } from './HeritageGallery';
+import { BrajExperienceSection } from './BrajExperienceSection';
 import { TravelGuideStrip } from './TravelGuideStrip';
 import { YoutubeRecaps } from './YoutubeRecaps';
 import { FaqSection } from './FaqSection';
@@ -29,6 +31,7 @@ import { LotusDivider } from './LotusDivider';
 import { Reveal } from './Reveal';
 
 const PILLAR_ICONS = {
+  car: Car,
   shield: ShieldCheck,
   scroll: ScrollText,
   utensils: Utensils,
@@ -40,107 +43,106 @@ export function HomeClient() {
 
   return (
     <div className="overflow-x-clip">
-      {/* HERO SECTION — Royal Braj Patrika Aesthetic matching the poster */}
-      <section className="relative paper-grain pt-8 pb-16 sm:pt-12 sm:pb-24 px-4 sm:px-6 border-b border-brass-500/40">
-        {/* Subtle Corner Ornamental Frame inside Hero */}
+      {/* HERO SECTION — Mobile puts Maharaj Ji Jharokha portrait FIRST for instant emotional connection! */}
+      <section className="relative paper-grain pt-5 pb-12 sm:pt-12 sm:pb-24 px-4 sm:px-6 border-b border-brass-500/40">
         <div className="max-w-7xl mx-auto relative">
-          <div className="grid lg:grid-cols-12 gap-10 lg:gap-8 items-center">
-            {/* LEFT: Editorial Copy */}
+          <div className="grid lg:grid-cols-12 gap-7 lg:gap-8 items-center">
+            {/* LEFT on Desktop / SECOND on Mobile: Editorial Copy */}
             <motion.div
-              initial={{ opacity: 0, y: 18 }}
+              initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, ease: 'easeOut' }}
-              className="lg:col-span-7 text-center lg:text-left space-y-5"
+              transition={{ duration: 0.6, ease: 'easeOut' }}
+              className="order-2 lg:order-1 lg:col-span-7 text-center lg:text-left space-y-4 sm:space-y-5"
             >
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-parchment-50 border border-brass-500/60 text-sindoor-800 text-xs font-semibold shadow-sm">
-                <Sparkles className="w-3.5 h-3.5 text-brass-600" />
-                <span>{t('February 2027 Fixed Batch • Magha Purnima', 'फ़रवरी 2027 निश्चित यात्रा • माघ पूर्णिमा समापन')}</span>
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-parchment-50 border border-brass-500/60 text-sindoor-800 text-[11px] sm:text-xs font-semibold shadow-sm">
+                <Sparkles className="w-3.5 h-3.5 text-brass-600 shrink-0" />
+                <span>{t('AC Cars Only • Feb 2027 • Magha Purnima', 'केवल AC कारें • फ़रवरी 2027 • माघ पूर्णिमा')}</span>
               </div>
 
-              <h1 className="font-serif text-4xl sm:text-6xl xl:text-[66px] font-bold text-sindoor-800 leading-[1.06] tracking-tight">
+              <h1 className="font-serif text-[38px] sm:text-6xl xl:text-[66px] font-bold text-sindoor-800 leading-[1.06] tracking-tight">
                 {t('Braj 84 Kos', 'बृज चौरासी कोस')}
-                <span className="block text-peacock-700 mt-1">
+                <span className="block text-peacock-700 mt-0.5 sm:mt-1">
                   {t('Darshan Yatra 2027', 'दर्शन यात्रा 2027')}
                 </span>
               </h1>
 
-              <p className="text-base sm:text-lg text-ink-800/88 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+              <p className="text-sm sm:text-lg text-ink-800/88 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
                 {t(
-                  `A serene 7-day guided pilgrimage across Mathura, Vrindavan, Govardhan, Kamyavan (Rajasthan), Barsana, Nandgaon & Gokul–Mahavan — in the sacred guidance of ${SITE.maharajJi.nameEn}.`,
-                  `${SITE.maharajJi.nameHi} के पावन सानिध्य में मथुरा, वृंदावन, गोवर्धन, काम्यवन (राजस्थान), बरसाना, नन्दगाँव व गोकुल–महावन के 58+ पावन स्थलों की 7-दिवसीय दिव्य यात्रा।`
+                  `An intimate, organic 7-day pilgrimage by comfortable AC cars — exploring rare hidden (Gupt) darshans across Braj with Shuddh Vaishnav food, guided by ${SITE.maharajJi.nameEn}.`,
+                  `${SITE.maharajJi.nameHi} के पावन सानिध्य में आरामदायक AC कारों से बृज के गुप्त व दुर्लभ लीला स्थलों की ऑर्गेनिक, शुद्ध वैष्णव 7-दिवसीय यात्रा।`
                 )}
               </p>
 
-              {/* Key Patrika Fact Strip */}
-              <div className="patrika-card rounded-2xl p-4 sm:p-5 grid sm:grid-cols-3 gap-4 text-left max-w-2xl mx-auto lg:mx-0">
-                <div className="flex items-start gap-2.5">
-                  <CalendarDays className="w-5 h-5 text-sindoor-800 shrink-0 mt-0.5" />
+              {/* Compact 3-Fact Patrika Strip */}
+              <div className="patrika-card rounded-2xl p-3.5 sm:p-5 grid grid-cols-3 gap-2 sm:gap-4 text-center sm:text-left max-w-2xl mx-auto lg:mx-0">
+                <div className="flex flex-col sm:flex-row items-center sm:items-start gap-1 sm:gap-2.5">
+                  <CalendarDays className="w-4 h-4 sm:w-5 sm:h-5 text-sindoor-800 shrink-0" />
                   <div>
-                    <div className="text-[11px] uppercase tracking-wider text-brass-700 font-semibold">
-                      {t('Demo Batch Dates', 'यात्रा दिनांक (डेमो)')}
+                    <div className="text-[9.5px] sm:text-[11px] uppercase tracking-wider text-brass-700 font-semibold">
+                      {t('Dates', 'दिनांक')}
                     </div>
-                    <div className="font-bold text-sm text-ink-900">
-                      {t(SITE.batch.dateLabelEn, SITE.batch.dateLabelHi)}
+                    <div className="font-bold text-[11.5px] sm:text-sm text-ink-900 leading-tight">
+                      {t('14–20 Feb 2027', '14–20 फ़र 2027')}
                     </div>
                   </div>
                 </div>
-                <div className="flex items-start gap-2.5 sm:border-l sm:border-brass-500/35 sm:pl-4">
-                  <Clock className="w-5 h-5 text-sindoor-800 shrink-0 mt-0.5" />
+                <div className="flex flex-col sm:flex-row items-center sm:items-start gap-1 sm:gap-2.5 border-x border-brass-500/35 px-1 sm:px-4">
+                  <Clock className="w-4 h-4 sm:w-5 sm:h-5 text-sindoor-800 shrink-0" />
                   <div>
-                    <div className="text-[11px] uppercase tracking-wider text-brass-700 font-semibold">
-                      {t('Confirmation Advance', 'बुकिंग अग्रिम राशि')}
+                    <div className="text-[9.5px] sm:text-[11px] uppercase tracking-wider text-brass-700 font-semibold">
+                      {t('Seat Lock', 'बुकिंग राशि')}
                     </div>
-                    <div className="font-bold text-sm text-peacock-700">
-                      ₹1,500 <span className="font-normal text-ink-800/75">{t('/ person', '/ व्यक्ति')}</span>
+                    <div className="font-bold text-[11.5px] sm:text-sm text-peacock-700 leading-tight">
+                      ₹1,500 <span className="hidden sm:inline font-normal text-ink-800/75">{t('/ person', '/ व्यक्ति')}</span>
                     </div>
                   </div>
                 </div>
-                <div className="flex items-start gap-2.5 sm:border-l sm:border-brass-500/35 sm:pl-4">
-                  <MapPin className="w-5 h-5 text-sindoor-800 shrink-0 mt-0.5" />
+                <div className="flex flex-col sm:flex-row items-center sm:items-start gap-1 sm:gap-2.5 sm:pl-2">
+                  <MapPin className="w-4 h-4 sm:w-5 sm:h-5 text-sindoor-800 shrink-0" />
                   <div>
-                    <div className="text-[11px] uppercase tracking-wider text-brass-700 font-semibold">
-                      {t('Starting Seat', 'शुभारंभ स्थल')}
+                    <div className="text-[9.5px] sm:text-[11px] uppercase tracking-wider text-brass-700 font-semibold">
+                      {t('Start Pin', 'शुभारंभ')}
                     </div>
-                    <div className="font-bold text-sm text-ink-900">
-                      {t('Parasoli, Govardhan', 'परासौली, गोवर्धन')}
+                    <div className="font-bold text-[11.5px] sm:text-sm text-ink-900 leading-tight">
+                      {t('Parasoli', 'परासौली')}
                     </div>
                   </div>
                 </div>
               </div>
 
-              {/* Primary CTAs */}
-              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-1">
+              {/* Primary CTAs — Full-width thumb-friendly on mobile */}
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-2.5 sm:gap-3 pt-1">
                 <Link
                   href="/book"
-                  className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-sindoor-800 text-parchment-50 font-semibold text-sm sm:text-base border border-brass-400/60 hover:bg-sindoor-700 transition shadow-patrika"
+                  className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-sindoor-800 text-parchment-50 font-semibold text-sm sm:text-base border border-brass-400/60 hover:bg-sindoor-700 transition shadow-patrika"
                 >
                   {t('Reserve Seat with ₹1,500', '₹1,500 में सीट आरक्षित करें')}
                   <ArrowRight className="w-4 h-4" />
                 </Link>
                 <a
                   href="#route-map"
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-parchment-50 text-sindoor-800 font-semibold text-sm sm:text-base border border-brass-500 hover:bg-parchment-200 transition"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-parchment-50 text-sindoor-800 font-semibold text-sm sm:text-base border border-brass-500 hover:bg-parchment-200 transition"
                 >
                   {t('Explore 7-Day Route Map', '7-दिवसीय मार्ग मानचित्र देखें')}
                 </a>
               </div>
 
-              <p className="text-xs text-ink-800/65">
+              <p className="text-[11.5px] sm:text-xs text-ink-800/70">
                 {t(
-                  `Balance ₹${SITE.batch.balancePerPersonInr.toLocaleString('en-IN')} payable face-to-face at Parasoli • Total reference package ₹${SITE.batch.totalPriceInr.toLocaleString('en-IN')}/person • Indian & Foreign pilgrims welcome`,
-                  `शेष राशि ₹${SITE.batch.balancePerPersonInr.toLocaleString('en-IN')} परासौली पहुँचकर सामने दें • अनुमानित कुल शुल्क ₹${SITE.batch.totalPriceInr.toLocaleString('en-IN')}/व्यक्ति • भारतीय व विदेशी श्रद्धालु आमंत्रित`
+                  `No economy buses / Sumos • Pure Vaishnav food • Balance payable at Parasoli`,
+                  `बस या सूमो नहीं, केवल AC कारें • शुद्ध वैष्णव भोजन • शेष राशि परासौली में`
                 )}
               </p>
             </motion.div>
 
-            {/* RIGHT: Maharaj Ji Clean Portrait in Minimalist Bespoke SVG Sandstone Arch */}
+            {/* RIGHT on Desktop / FIRST on Mobile: Maharaj Ji Clean Portrait in Jharokha Arch */}
             <motion.div
-              initial={{ opacity: 0, scale: 0.96 }}
+              initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.75, ease: 'easeOut' }}
-              className="lg:col-span-5 flex flex-col items-center"
+              transition={{ duration: 0.7, ease: 'easeOut' }}
+              className="order-1 lg:order-2 lg:col-span-5 flex flex-col items-center"
             >
-              <div className="relative w-full max-w-[330px] sm:max-w-[390px] aspect-[4/4.6] flex items-end justify-center">
+              <div className="relative w-full max-w-[235px] sm:max-w-[330px] lg:max-w-[390px] aspect-[4/4.6] flex items-end justify-center">
                 {/* Custom Bespoke Vector Arch Frame (no reused poster plate!) */}
                 <svg
                   viewBox="0 0 400 460"
@@ -227,6 +229,9 @@ export function HomeClient() {
           </div>
         </div>
       </section>
+
+      {/* DEDICATED PHILOSOPHY: NO BUS / NO SUMO — AC CARS, ORGANIC BRAJ BHAV & GUPT DARSHANS */}
+      <BrajExperienceSection />
 
       {/* HERITAGE ART GALLERY — Radha Krishna, Cow, Peacock, Govardhan, Barsana, Vrindavan, Mathura */}
       <HeritageGallery />
